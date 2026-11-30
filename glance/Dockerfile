@@ -27,7 +27,7 @@ ARG GLANCE_VERSION=v0.8.8
 ARG GLANCE_COMMIT=53aec7f392ca72143870dcb45526ec7c80a68f32
 ARG GLANCE_GO_UPDATES="github.com/andybalholm/brotli@v1.2.7 github.com/klauspost/compress@v1.20.2"
 ARG GO_IMAGE=golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
-ARG NODE_IMAGE=node:24-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54
+ARG NODE_IMAGE=node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
 
 # Glance, built the way its own Dockerfile does, from its unchanged source.
 # GLANCE_GO_UPDATES raises Go modules Glance depends on to their security
