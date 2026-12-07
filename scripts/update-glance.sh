@@ -85,8 +85,9 @@ latest_tag()
 # to and including version $3, oldest first.
 tags_between()
 {
-  local tag
-  for tag in $(stable_tags "$1" 'v*')
+  local tags tag
+  tags=$(stable_tags "$1" 'v*') || fatal "Could not list the release tags of $1."
+  for tag in $tags
   do
     if version_gt "$tag" "$2" && ! version_gt "$tag" "$3"
     then
@@ -106,8 +107,15 @@ release_notes()
   local from="$3"
   local to="$4"
   local prefix="$5"
+  # Errors in a command substitution do not stop the script by themselves, so
+  # every one here and in changelog_bullets passes its failure on.
+  local listed
+  listed=$(tags_between "$repo" "$from" "$to") || return 1
   local tags=()
-  mapfile -t tags < <(tags_between "$repo" "$from" "$to")
+  if [ -n "$listed" ]
+  then
+    mapfile -t tags <<< "$listed"
+  fi
 
   if [ "${#tags[@]}" -le 1 ]
   then
@@ -298,13 +306,15 @@ changelog_bullets()
 {
   if [ "$EDITOR_VERSION" != "$OLD_EDITOR_VERSION" ]
   then
-    echo "- Glance Editor $EDITOR_VERSION. $(release_notes "$EDITOR_REPO" "Glance Editor" "$OLD_EDITOR_VERSION" "$EDITOR_VERSION" v)"
+    local editor_notes
+    editor_notes=$(release_notes "$EDITOR_REPO" "Glance Editor" "$OLD_EDITOR_VERSION" "$EDITOR_VERSION" v) || return 1
+    echo "- Glance Editor $EDITOR_VERSION. $editor_notes"
   fi
 
   if [ "$GLANCE_VERSION" != "$OLD_GLANCE_VERSION" ]
   then
     local notes
-    notes=$(release_notes "$GLANCE_REPO" Glance "$OLD_GLANCE_VERSION" "$GLANCE_VERSION" "")
+    notes=$(release_notes "$GLANCE_REPO" Glance "$OLD_GLANCE_VERSION" "$GLANCE_VERSION" "") || return 1
     if [ "$GLANCE_VERSION" = "$EDITOR_GLANCE_VERSION" ]
     then
       echo "- Glance $GLANCE_VERSION. $notes"
