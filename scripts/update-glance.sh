@@ -27,8 +27,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 readonly CHANGELOG="$REPO_ROOT/glance/CHANGELOG.md"
 readonly README="$REPO_ROOT/README.md"
-readonly EDITOR_RELEASES_URL="https://github.com/$EDITOR_REPO/releases/tag"
-readonly GLANCE_RELEASES_URL="https://github.com/$GLANCE_REPO/releases/tag"
 readonly EDITOR_RAW_URL="https://raw.githubusercontent.com/$EDITOR_REPO"
 readonly GLANCE_RAW_URL="https://raw.githubusercontent.com/$GLANCE_REPO"
 readonly GO_RELEASES_API="https://go.dev/dl/?mode=json&include=all"
@@ -65,15 +63,80 @@ parse_arguments()
   done
 }
 
-# Prints the newest stable release tag (vX.Y.Z, no test releases) of a GitHub
-# repository matching a tag pattern. Reads tags with git, which has no API
-# rate limit.
-latest_tag()
+# Prints the stable release tags (vX.Y.Z, no test releases) of a GitHub
+# repository matching a tag pattern, oldest first. Reads tags with git, which
+# has no API rate limit.
+stable_tags()
 {
   git ls-remote --tags --refs "https://github.com/$1.git" "refs/tags/$2" \
     | sed 's|.*refs/tags/||' \
     | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
-    | sort -V | tail -n 1
+    | sort -V
+}
+
+# Prints the newest stable release tag of a GitHub repository matching a tag
+# pattern.
+latest_tag()
+{
+  stable_tags "$1" "$2" | tail -n 1
+}
+
+# Prints the stable release tags of GitHub repository $1 after version $2, up
+# to and including version $3, oldest first.
+tags_between()
+{
+  local tags tag
+  tags=$(stable_tags "$1" 'v*') || fatal "Could not list the release tags of $1."
+  for tag in $tags
+  do
+    if version_gt "$tag" "$2" && ! version_gt "$tag" "$3"
+    then
+      echo "$tag"
+    fi
+  done
+}
+
+# Prints a sentence linking the release notes of every release of GitHub
+# repository $1 after version $3, up to and including version $4, so an update
+# that skips a release still links its notes. $2 names the project; $5 is the
+# prefix the release tags have but the shown versions lack ("v" or "").
+release_notes()
+{
+  local repo="$1"
+  local name="$2"
+  local from="$3"
+  local to="$4"
+  local prefix="$5"
+  # Errors in a command substitution do not stop the script by themselves, so
+  # every one here and in changelog_bullets passes its failure on.
+  local listed
+  listed=$(tags_between "$repo" "$from" "$to") || return 1
+  local tags=()
+  if [ -n "$listed" ]
+  then
+    mapfile -t tags <<< "$listed"
+  fi
+
+  if [ "${#tags[@]}" -le 1 ]
+  then
+    echo "See the [$name $to release notes](https://github.com/$repo/releases/tag/$prefix${to#"$prefix"})."
+    return
+  fi
+
+  local links="" i tag
+  for i in "${!tags[@]}"
+  do
+    tag="${tags[$i]}"
+    if [ "$i" -eq $(( ${#tags[@]} - 1 )) ]
+    then
+      links+=" and "
+    elif [ "$i" -gt 0 ]
+    then
+      links+=", "
+    fi
+    links+="[$name ${tag#"$prefix"}](https://github.com/$repo/releases/tag/$tag)"
+  done
+  echo "See the release notes of $links."
 }
 
 latest_editor_release()
@@ -243,17 +306,21 @@ changelog_bullets()
 {
   if [ "$EDITOR_VERSION" != "$OLD_EDITOR_VERSION" ]
   then
-    echo "- Glance Editor $EDITOR_VERSION. See the [Glance Editor $EDITOR_VERSION release notes]($EDITOR_RELEASES_URL/v$EDITOR_VERSION)."
+    local editor_notes
+    editor_notes=$(release_notes "$EDITOR_REPO" "Glance Editor" "$OLD_EDITOR_VERSION" "$EDITOR_VERSION" v) || return 1
+    echo "- Glance Editor $EDITOR_VERSION. $editor_notes"
   fi
 
   if [ "$GLANCE_VERSION" != "$OLD_GLANCE_VERSION" ]
   then
+    local notes
+    notes=$(release_notes "$GLANCE_REPO" Glance "$OLD_GLANCE_VERSION" "$GLANCE_VERSION" "") || return 1
     if [ "$GLANCE_VERSION" = "$EDITOR_GLANCE_VERSION" ]
     then
-      echo "- Glance $GLANCE_VERSION. See the [Glance $GLANCE_VERSION release notes]($GLANCE_RELEASES_URL/$GLANCE_VERSION)."
+      echo "- Glance $GLANCE_VERSION. $notes"
     else
       echo "- Glance $GLANCE_VERSION, a newer patch release than the $EDITOR_GLANCE_VERSION the editor was released"
-      echo "  with. See the [Glance $GLANCE_VERSION release notes]($GLANCE_RELEASES_URL/$GLANCE_VERSION)."
+      echo "  with. $notes"
     fi
   fi
 
