@@ -6,6 +6,12 @@ Glance patch releases and security updates. See the
 [Glance Editor releases](https://github.com/gcarstoiu/glance-ui/releases) and the
 [Glance releases](https://github.com/glanceapp/glance/releases) for changes in those.
 
+## 2.2.0
+
+- Glance Editor 2.2.0. See the release notes of [Glance Editor 2.1.0](https://github.com/gcarstoiu/glance-ui/releases/tag/v2.1.0)
+  and [Glance Editor 2.2.0](https://github.com/gcarstoiu/glance-ui/releases/tag/v2.2.0).
+- Security updates for Node.js and the system packages the app runs on.
+
 ## 2.0.0.3
 
 - Security updates for Node.js and the system packages the app runs on.
