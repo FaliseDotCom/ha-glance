@@ -17,17 +17,17 @@
 #
 # scripts/update-glance.sh updates all of them and the `version` in
 # config.yaml together (see .docs/releasing.md).
-ARG EDITOR_VERSION=2.2.0
-ARG EDITOR_COMMIT=c1b8a6e91e351d033d8308e11903d7975b59dc9e
+ARG EDITOR_VERSION=2.2.2
+ARG EDITOR_COMMIT=304931dfd8498310f8b93782889e1a48f74eaea8
 ARG EDITOR_GLANCE_VERSION=v0.8.8
 ARG EDITOR_GLANCE_COMMIT=53aec7f392ca72143870dcb45526ec7c80a68f32
 ARG EDITOR_GLANCE_IMAGE=glanceapp/glance:v0.8.8@sha256:4d7445bc7971836858ffddee5d7501f1efbabb6e694a45b1dde1a789bb1943bb
-ARG EDITOR_NODE_IMAGE=node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+ARG EDITOR_NODE_IMAGE=node:24-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
 ARG GLANCE_VERSION=v0.8.8
 ARG GLANCE_COMMIT=53aec7f392ca72143870dcb45526ec7c80a68f32
 ARG GLANCE_GO_UPDATES="github.com/andybalholm/brotli@v1.2.7 github.com/klauspost/compress@v1.20.2 golang.org/x/net@v0.64.0"
-ARG GO_IMAGE=golang:1.27.5-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1
-ARG NODE_IMAGE=node:24-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+ARG GO_IMAGE=golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
+ARG NODE_IMAGE=node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
 
 # Glance, built the way its own Dockerfile does, from its unchanged source.
 # GLANCE_GO_UPDATES raises Go modules Glance depends on to their security
