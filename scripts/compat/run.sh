@@ -16,10 +16,10 @@ readonly TEST_FILTER='^(?!.*matches the pins: community-widgets\.version and gla
 failures=0
 
 # Prints a generated source data file without the Glance version and commit
-# it names in its comments, which always differ between Glance versions.
+# it names, which always differ between Glance versions.
 strip_version()
 {
-  sed -E 's/glanceapp\/glance@[0-9a-f]+ \([^)]*\)/glanceapp\/glance@COMMIT (VERSION)/; s/Glance v[0-9.]+/Glance VERSION/g' "$1"
+  sed -E 's/glanceapp\/glance@[0-9a-f]+ \([^)]*\)/glanceapp\/glance@COMMIT (VERSION)/; s/Glance v[0-9.]+/Glance VERSION/g; s/(GLANCE_VERSION = )"v[0-9.]+"/\1"VERSION"/' "$1"
 }
 
 # Regenerates the editor's catalogue of widget types and themes from the
