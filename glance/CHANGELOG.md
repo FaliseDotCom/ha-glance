@@ -6,6 +6,12 @@ Glance patch releases and security updates. See the
 [Glance Editor releases](https://github.com/gcarstoiu/glance-ui/releases) and the
 [Glance releases](https://github.com/glanceapp/glance/releases) for changes in those.
 
+## 2.2.2.1
+
+- Glance v0.8.9, a newer patch release than the v0.8.8 the editor was released
+  with. See the [Glance v0.8.9 release notes](https://github.com/glanceapp/glance/releases/tag/v0.8.9).
+- Glance is built with Go 1.27.5 and the latest security updates of its Go modules.
+
 ## 2.2.2
 
 - Glance Editor 2.2.2. See the release notes of [Glance Editor 2.2.1](https://github.com/gcarstoiu/glance-ui/releases/tag/v2.2.1) and [Glance Editor 2.2.2](https://github.com/gcarstoiu/glance-ui/releases/tag/v2.2.2).
